@@ -9,11 +9,11 @@
  * ecosystem. See ESPNOW_HUB_DESIGN.md for full architecture.
  * 
  * Relayed packet types:
- *   - CommandPacket       (Joystick → Buoys)
- *   - BuoyState           (Buoys → Joystick/Display)
- *   - AckWithStatePacket  (Buoys → Joystick)
- *   - GPSBroadcastPacket  (BoatGPS → Display)
- *   - AnemometerPacket    (Anemometer → Display)
+ *   - CommandPacketESPNow       (Joystick → Buoys)
+ *   - BuoyStatusPacketESPNow    (Buoys → Joystick/Display)
+ *   - AckWithStatusPacketESPNow (Buoys → Joystick)
+ *   - GPSBroadcastPacket        (BoatGPS → Display)
+ *   - AnemometerPacket          (Anemometer → Display)
  */
 
 #include <Arduino.h>

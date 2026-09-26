@@ -84,13 +84,13 @@ bool HubRelay::begin(uint32_t relayDelayUs, uint8_t queueSize) {
 
     // Print packet sizes for debugging/verification
     Serial.println("  Packet sizes (v2):");
-    Serial.printf("    CommandPacket:      %u bytes\n", sizeof(CommandPacket));
-    Serial.printf("    BuoyState:          %u bytes\n", sizeof(BuoyState));
-    Serial.printf("    AckWithStatePacket: %u bytes\n", sizeof(AckWithStatePacket));
-    Serial.printf("    GPSBroadcastPacket: %u bytes\n", sizeof(GPSBroadcastPacket));
-    Serial.printf("    AnemometerPacket:   %u bytes\n", sizeof(AnemometerPacket));
-    Serial.printf("    AnemometerPacketV1: %u bytes\n", sizeof(AnemometerPacketV1));
-    Serial.printf("    HubStatusPacket:    %u bytes\n", sizeof(HubStatusPacket));
+    Serial.printf("    CommandPacketESPNow:       %u bytes\n", sizeof(CommandPacketESPNow));
+    Serial.printf("    BuoyStatusPacketESPNow:    %u bytes\n", sizeof(BuoyStatusPacketESPNow));
+    Serial.printf("    AckWithStatusPacketESPNow: %u bytes\n", sizeof(AckWithStatusPacketESPNow));
+    Serial.printf("    GPSBroadcastPacket:        %u bytes\n", sizeof(GPSBroadcastPacket));
+    Serial.printf("    AnemometerPacket:          %u bytes\n", sizeof(AnemometerPacket));
+    Serial.printf("    AnemometerPacketV1:        %u bytes\n", sizeof(AnemometerPacketV1));
+    Serial.printf("    HubStatusPacket:           %u bytes\n", sizeof(HubStatusPacket));
 
     Serial.println("  ✓ ESP-NOW relay engine started");
     return true;
@@ -151,12 +151,12 @@ void HubRelay::relayTaskLoop() {
 void HubRelay::classifyAndRelay(RelayQueueItem& item) {
     bool shouldRelay = false;
 
-    // FIX: Vérifier la taille BuoyState EN PREMIER, avant d'interpréter le
+    // FIX: Vérifier la taille BuoyStatusPacketESPNow EN PREMIER, avant d'interpréter le
     // premier byte comme messageType. Les bouées n'ont pas de champ messageType :
     // leur premier byte est buoyId (0-7). Sans ce check, buoyId=2 entre dans
     // le handler anémomètre et le paquet est silencieusement ignoré.
-    if (item.length == sizeof(BuoyState)) {
-        auto *state = reinterpret_cast<BuoyState*>(item.data);
+    if (item.length == sizeof(BuoyStatusPacketESPNow)) {
+        auto *state = reinterpret_cast<BuoyStatusPacketESPNow*>(item.data);
         if (state->ttl > 0) {
             state->ttl--;
             shouldRelay = true;
@@ -192,8 +192,8 @@ void HubRelay::classifyAndRelay(RelayQueueItem& item) {
         shouldRelay = handleAnemometerRelay(item);
     }
     // ─── Packets classified by size (no messageType header) ───
-    else if (item.length == sizeof(CommandPacket)) {
-        auto *cmd = reinterpret_cast<CommandPacket*>(item.data);
+    else if (item.length == sizeof(CommandPacketESPNow)) {
+        auto *cmd = reinterpret_cast<CommandPacketESPNow*>(item.data);
         if (cmd->ttl > 0) {
             cmd->ttl--;
             shouldRelay = true;
@@ -202,8 +202,8 @@ void HubRelay::classifyAndRelay(RelayQueueItem& item) {
             _stats.droppedTTL++;
         }
     }
-    else if (item.length == sizeof(AckWithStatePacket)) {
-        auto *ack = reinterpret_cast<AckWithStatePacket*>(item.data);
+    else if (item.length == sizeof(AckWithStatusPacketESPNow)) {
+        auto *ack = reinterpret_cast<AckWithStatusPacketESPNow*>(item.data);
         if (ack->ttl > 0) {
             ack->ttl--;  
             shouldRelay = true;
@@ -213,7 +213,7 @@ void HubRelay::classifyAndRelay(RelayQueueItem& item) {
             _stats.droppedTTL++;
         }
     }
-    } // Fin else (non-BuoyState)
+    } // Fin else (non-BuoyStatusPacketESPNow)
     // Unknown packet — ignore (don't relay unknown formats)
 
     if (shouldRelay) {

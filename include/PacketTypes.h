@@ -10,12 +10,12 @@
  * 
  * IMPORTANT: These structures MUST match exactly the ones defined
  * in each source project after the Phase 1 protocol update:
- *   - CommandPacket       → OpenSailingRC-BuoyJoystick / Autonomous-GPS-Buoy
- *   - BuoyState           → Autonomous-GPS-Buoy
- *   - AckWithStatePacket  → Autonomous-GPS-Buoy
- *   - GPSBroadcastPacket  → OpenSailingRC-BoatGPS
- *   - AnemometerPacket    → External anemometer / OpenSailingRC-Display
- *   - HubStatusPacket     → This project (OpenSailingRC-ESPNowHub)
+ *   - CommandPacketESPNow       → OpenSailingRC-Joystick-v2 / Autonomous-GPS-Buoy
+ *   - BuoyStatusPacketESPNow    → Autonomous-GPS-Buoy (encore nommée BuoyState dans les joysticks)
+ *   - AckWithStatusPacketESPNow → Autonomous-GPS-Buoy
+ *   - GPSBroadcastPacket        → OpenSailingRC-BoatGPS
+ *   - AnemometerPacket          → External anemometer / OpenSailingRC-Display
+ *   - HubStatusPacket           → This project (OpenSailingRC-ESPNowHub)
  */
 
 #ifndef PACKET_TYPES_H
@@ -71,7 +71,7 @@ enum BuoyCommand : uint8_t {
  * @brief Command packet (Joystick → Buoy) — v2 packed
  * TTL at last byte. sequenceNumber for deduplication.
  */
-struct __attribute__((packed)) CommandPacket {
+struct __attribute__((packed)) CommandPacketESPNow {
     uint8_t targetBuoyId;       ///< Target buoy ID (0-5), 0xFF = all
     uint8_t command;            ///< BuoyCommand enum value
     uint32_t timestamp;         ///< Command timestamp (for ACK matching)
@@ -82,9 +82,9 @@ struct __attribute__((packed)) CommandPacket {
 
 /**
  * @brief Buoy state (Buoy → Joystick/Display) — v2 NOT packed
- * Must match ESPNowDataLinkManagement.h BuoyState in Autonomous-GPS-Buoy
+ * Must match ESPNowDataLinkManagement.h BuoyStatusPacketESPNow in Autonomous-GPS-Buoy
  */
-struct BuoyState {
+struct BuoyStatusPacketESPNow {
     uint8_t buoyId;
     uint32_t timestamp;
 
@@ -112,9 +112,9 @@ struct BuoyState {
 
 /**
  * @brief ACK with buoy state (Buoy → Joystick) — v2 packed
- * Must match ESPNowDataLinkManagement.h AckWithStatePacket
+ * Must match ESPNowDataLinkManagement.h AckWithStatusPacketESPNow
  */
-struct __attribute__((packed)) AckWithStatePacket {
+struct __attribute__((packed)) AckWithStatusPacketESPNow {
     uint8_t buoyId;
     uint32_t commandTimestamp;
     uint8_t commandType;
